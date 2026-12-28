@@ -71,7 +71,7 @@ ul, ol { list-style: none; }
   position: sticky; top: 0; z-index: 30; height: 58px; padding: 0 var(--pad);
   padding-top: env(safe-area-inset-top, 0px); height: calc(58px + env(safe-area-inset-top, 0px));
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: linear-gradient(180deg, rgba(8, 48, 176, .94), rgba(8, 48, 176, .72) 70%, rgba(8, 48, 176, 0));
+  background: linear-gradient(180deg, rgba(8, 48, 176, .98), rgba(8, 48, 176, .93) 74%, rgba(8, 48, 176, 0));
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; min-width: 0; }

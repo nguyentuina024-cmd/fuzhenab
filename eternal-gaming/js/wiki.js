@@ -329,6 +329,6 @@
         out.push({ u: cleanUrl(ii.thumburl || ii.url), big: cleanUrl(ii.url), lead: !!coverKey && fileKey(name) === coverKey, name: name });
       });
       return out;
-    }).catch(function () { return []; });
+    });                                             // si Wikipédia ne répond pas, la promesse échoue : l'écran le dira
   }
 })();

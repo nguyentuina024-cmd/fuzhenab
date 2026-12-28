@@ -544,10 +544,16 @@
     </article>`;
   }
   /* Galerie : la première capture va dans « l'écran », les autres dans le bandeau. */
-  function loadGallery(w, mode) {
+  function loadGallery(w, mode, again) {
     const strip = $('#gal'), screen = $('#crt-s'), block = $('#gal-block');
     S.gal = [];
-    const none = () => { if (screen) screen.innerHTML = '<span class="wait"><b>PAS DE SIGNAL</b>Aucune image d\'archive pour ce jeu. Lance la vidéo juste en dessous !</span>'; };
+    const say = msg => { if (screen) screen.innerHTML = '<span class="wait"><b>PAS DE SIGNAL</b>' + msg + '</span>'; };
+    const none = () => say('Aucune image d\'archive pour ce jeu. Lance la vidéo juste en dessous !');
+    const down = () => {                               // Wikipédia ne répond pas : on retente une fois, puis on le dit simplement
+      if (!strip || !strip.isConnected) return;
+      if (!again) { say('Recherche du signal…'); setTimeout(() => { if (strip.isConnected) loadGallery(w, mode, true); }, 6000); }
+      else say('Wikipédia ne répond pas pour l\'instant. Réessaie un peu plus tard, ou lance la vidéo juste en dessous !');
+    };
     if (!w) return none();
     EG.wiki.gallery(w).then(items => {
       if (!strip || !strip.isConnected) return;
@@ -576,7 +582,7 @@
         strip.hidden = false;
         if (block) block.hidden = false;
       }
-    }).catch(none);
+    }).catch(down);
   }
 
   /* ================= Fiche d'un jeu de l'encyclopédie en ligne ================= */
