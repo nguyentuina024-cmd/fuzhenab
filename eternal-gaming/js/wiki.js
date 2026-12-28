@@ -291,8 +291,16 @@
   /* ---------- Galerie d'images d'un article (captures d'écran, photos de consoles…) ---------- */
   var JUNK = /logo|icon|symbol|flag|commons|wiki|edit-|question|padlock|ambox|\bstar\b|crystal|nuvola|folder|increase|decrease|steady|speaker|portal|stub|disambig|\.svg$/i;
 
+  /* Nom de fichier d'une adresse Wikimedia (…/1/1d/Nom.jpg ou …/thumb/1/1d/Nom.jpg/330px-Nom.jpg) */
+  function fileKey(u) {
+    var parts = String(u || '').split('?')[0].split('/'), i = parts.indexOf('thumb');
+    var name = i > 0 && parts.length > i + 3 ? parts[i + 3] : parts[parts.length - 1];
+    try { name = decodeURIComponent(name); } catch (e) { /* nom déjà décodé */ }
+    return name.replace(/ /g, '_').toLowerCase();
+  }
   W.gallery = function (title) {
     var enc = encodeURIComponent(title.replace(/ /g, '_'));
+    var known = W.known(title), coverKey = known && known.u ? fileKey(known.u) : '';
     return fetchJson('https://en.wikipedia.org/api/rest_v1/page/media-list/' + enc + '?redirect=true')
       .then(function (r) {
         var out = [];
@@ -301,13 +309,14 @@
           var set = it.srcset || [];
           if (!set.length) return;
           var small = cleanUrl(set[0].src), big = cleanUrl(set[set.length - 1].src);
-          out.push({ u: small, big: big, lead: !!it.leadImage, name: (it.title || '').replace(/^File:/, '') });
+          var name = (it.title || '').replace(/^File:/, '');
+          out.push({ u: small, big: big, lead: !!it.leadImage || (!!coverKey && fileKey(name) === coverKey), name: name });
         });
         return out;
       })
-      .catch(function () { return galleryFallback(title); });
+      .catch(function () { return galleryFallback(title, coverKey); });
   };
-  function galleryFallback(title) {
+  function galleryFallback(title, coverKey) {
     return api('en', {
       action: 'query', titles: title, redirects: 1, generator: 'images', gimlimit: 40,
       prop: 'imageinfo', iiprop: 'url|size|mime', iiurlwidth: 500
@@ -316,7 +325,8 @@
       ((r.query && r.query.pages) || []).forEach(function (p) {
         var ii = p.imageinfo && p.imageinfo[0];
         if (!ii || !/^image\/(jpeg|png|webp|gif)$/.test(ii.mime) || ii.width < 200 || ii.height < 140 || JUNK.test(p.title)) return;
-        out.push({ u: cleanUrl(ii.thumburl || ii.url), big: cleanUrl(ii.url), lead: false, name: p.title.replace(/^File:/, '') });
+        var name = p.title.replace(/^File:/, '');
+        out.push({ u: cleanUrl(ii.thumburl || ii.url), big: cleanUrl(ii.url), lead: !!coverKey && fileKey(name) === coverKey, name: name });
       });
       return out;
     }).catch(function () { return []; });

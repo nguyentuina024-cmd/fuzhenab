@@ -48,15 +48,19 @@
     box.appendChild(img);
     wireImg(img, box);
   }
+  /* Une image peut échouer pour deux raisons : Wikimedia limite momentanément le débit (ça passe en réessayant un peu
+     plus tard), ou bien le fichier a changé d'adresse (il faut alors redemander le lien à Wikipédia). On tente les deux,
+     avec des délais décalés pour ne pas relancer toutes les jaquettes d'une page au même instant. */
   function wireImg(img, box) {
     const ok = () => { box.classList.add('ok'); box.style.setProperty('--img', 'url("' + (img.currentSrc || img.src) + '")'); };
     const ko = () => {
+      const src = img.getAttribute('src'), w = box.dataset.w, n = +(box.dataset.tries || 0);
       img.remove();
-      const w = box.dataset.w;
-      if (w && !box.dataset.retried) {                 // lien périmé : on redemande l'adresse à Wikipédia
-        box.dataset.retried = '1';
-        EG.wiki.cover(w, im => { if (im && im.u && box.isConnected) addImg(box, im.u); }, true);
-      }
+      if (n >= 3 || !src) return;                      // on garde la jaquette de secours (kanji + titre)
+      box.dataset.tries = n + 1;
+      const again = u => { if (box.isConnected && !$('img', box)) addImg(box, u); };
+      if (n === 1 && w) EG.wiki.cover(w, im => setTimeout(() => again(im && im.u ? im.u : src), 1500), true);
+      else setTimeout(() => again(src), n ? 9000 + Math.random() * 6000 : 2500 + Math.random() * 3000);
     };
     if (img.complete && img.src) { if (img.naturalWidth) ok(); else ko(); }
     else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ko, { once: true }); }
@@ -551,8 +555,8 @@
       if (mode === 'console') rest = items.filter(i => !i.lead);
       else {
         const shots = items.filter(i => !i.lead);
-        first = shots[0] || items[0] || null;
-        rest = shots.slice(1);
+        first = shots.find(i => /screenshot|gameplay|title[ _]screen|intro|in[ _-]game/i.test(i.name)) || shots[0] || items[0] || null;
+        rest = shots.filter(i => i !== first);
       }
       S.gal = (first ? [first] : []).concat(rest);
       if (screen) {

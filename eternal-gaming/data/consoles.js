@@ -244,7 +244,7 @@ EG.setConsoles([
     jeux:["sonic-triple-trouble","gg-shinobi","columns"] },
 
   { id:"neogeo", n:"Neo Geo", court:"Neo Geo", f:"SNK", y:1990, yfin:1997, gen:4, type:"salon",
-    jp:"ネオジオ", w:"Neo Geo (system)", cat:"Neo Geo games", ventes:"environ 1 million",
+    jp:"ネオジオ", w:"Neo Geo", cat:"Neo Geo games", ventes:"environ 1 million",
     accroche:"La Rolls-Royce des consoles : l'arcade à la maison, au prix fort.",
     histoire:"En 1990, la société SNK a une idée radicale : vendre aux particuliers exactement la même machine que dans les salles d'arcade. Résultat, la Neo Geo affiche des jeux d'une beauté inaccessible aux autres consoles, mais coûte environ 650 dollars, et chaque cartouche géante dépasse souvent les 200 dollars. Objet de rêve pour toute une génération, elle devient le royaume des jeux de combat avec Fatal Fury, Samurai Shodown et The King of Fighters.",
     createur:"SNK a été fondée à Osaka en 1978 par Eikichi Kawasaki. Parmi ses talents, Takashi Nishiyama, le créateur du tout premier Street Fighter chez Capcom, y a lancé les séries Fatal Fury et The King of Fighters.",
