@@ -12,7 +12,7 @@ Conception : Phong Nguyen.
 | **愛 Favoris** | Les jeux marqués d'un cœur, gardés sur l'appareil. |
 | **機 Consoles** | 38 machines : photo, histoire, créateur, fin de règne, anecdote et trois jeux marquants avec leur jaquette. |
 | **Fiche d'un jeu** | Premières images, de quoi ça parle, le concept, images cultes, un mot sur les créateurs, et une carte « Culture » (l'art martial, l'époque, le sport ou le mythe derrière le jeu). |
-| **Dédicace** | Le lien « Eternal Gaming » du pied de page. |
+| **Dédicace** | Le lien « Eternal Gaming » du pied de page. La photo de famille n'est pas publiée : elle s'ajoute depuis la page et reste sur l'appareil. |
 
 Petits secrets : le dé en haut à droite tire un jeu au hasard ; le code Konami (↑↑↓↓←→←→BA) ou cinq touches rapides sur le logo déclenchent une fête.
 
@@ -24,6 +24,8 @@ Petits secrets : le dé en haut à droite tire un jeu au hasard ; le code Konami
   Les résumés viennent de Wikipédia en français quand l'article existe, sinon en anglais ; ils sont sous licence CC BY-SA.
 - **Images** : jaquettes, captures et photos de consoles sont affichées depuis les serveurs de Wikimedia, jamais copiées dans ce dépôt.
 - **Vie privée** : aucun compte, aucun traceur. Favoris et historique restent dans le navigateur (`localStorage`).
+  Le portrait de la dédicace est volontairement absent du dépôt (`.gitignore`) : sur la page, « Ajouter notre photo » le range
+  dans le navigateur de l'appareil, sans rien envoyer sur Internet. Si l'on choisit deux images, celle en noir et blanc devient la « version encre ».
 
 ## Lancer l'appli
 
@@ -47,7 +49,7 @@ js/app.js             écrans et navigation
 data/consoles.js      les 38 consoles
 data/games-1…6.js     les 221 jeux
 data/images.js        adresses des jaquettes (généré, ne pas éditer)
-assets/               logo, icônes, polices, portrait de la dédicace
+assets/               logo, icônes, polices
 tools/                scripts de contrôle et de génération
 ```
 

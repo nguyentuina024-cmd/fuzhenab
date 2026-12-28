@@ -623,18 +623,27 @@
   }
 
   /* ================= Dédicace ================= */
+  /* Le portrait peut venir de deux endroits : les fichiers assets/portrait-*.jpg s'ils accompagnent l'appli,
+     ou une photo choisie sur l'appareil. Dans ce second cas elle est rangée dans le navigateur (localStorage)
+     et ne quitte jamais le téléphone : rien n'est envoyé sur Internet. */
   function viewDedi() {
+    const own = EG.store.get('dedi', null);
+    const mine = !!(own && own.col);
+    const col = mine ? own.col : 'assets/portrait-manga.jpg';
+    const ink = mine ? (own.ink || '') : 'assets/portrait-encre.jpg';
     return `<section class="page dedi">
       <button class="back" type="button" data-act="back">${ICON.back}Retour</button>
       <div class="dedi-head"><p class="dedi-jp" lang="ja">父と子</p><h1>Pour mon fils</h1></div>
       <figure class="dedi-frame" id="dedi-frame">
         <span class="dedi-photo">
-          <img class="col" src="assets/portrait-manga.jpg" alt="Portrait façon manga : un père et son fils, souriants, devant un champ de lotus entre les montagnes" width="1280" height="960">
-          <img class="ink" src="assets/portrait-encre.jpg" alt="" width="1280" height="960" loading="lazy">
+          <img class="col" src="${esc(col)}" alt="${mine ? 'Notre photo' : 'Portrait façon manga : un père et son fils, souriants, devant un champ de lotus entre les montagnes'}">
+          ${ink ? `<img class="ink" src="${esc(ink)}" alt="" loading="lazy">` : ''}
         </span>
-        <figcaption><span lang="ja">親子 · 蓮の夏</span><button type="button" data-act="ink" aria-pressed="false">Version encre 墨</button></figcaption>
+        <figcaption><span lang="ja">親子 · 蓮の夏</span>${ink ? '<button type="button" data-act="ink" aria-pressed="false">Version encre 墨</button>' : ''}</figcaption>
         <span class="hanko" lang="ja" aria-hidden="true">愛</span>
       </figure>
+      <p class="dedi-own"${mine ? '' : ' hidden'}>Photo gardée sur cet appareil · <button type="button" data-act="dedi-add">Changer</button> · <button type="button" data-act="dedi-del">Retirer</button></p>
+      <input type="file" id="dedi-file" accept="image/*" multiple hidden>
       <blockquote>
         <span>« Je serai toujours fier de toi, mon fiston.</span>
         <span>Crois en tes rêves et ton potentiel.</span>
@@ -713,12 +722,53 @@
     else location.hash = '#' + S.tab;
   }
   function wireDedi() {
-    const frame = $('#dedi-frame');
+    const frame = $('#dedi-frame'), file = $('#dedi-file');
     if (!frame) return;
+    const noInk = () => { const b = $('[data-act="ink"]', frame); if (b) b.hidden = true; };
     $$('img', frame).forEach(img => img.addEventListener('error', () => {
-      if (img.classList.contains('ink')) { const b = $('[data-act="ink"]', frame); if (b) b.remove(); img.remove(); }
-      else frame.remove();                      // portrait absent : la dédicace reste, sans cadre vide
+      if (img.classList.contains('ink')) { img.hidden = true; noInk(); return; }
+      // portrait absent : on propose de l'ajouter, sur cet appareil seulement
+      img.parentNode.innerHTML = `<span class="dedi-empty"><b lang="ja" aria-hidden="true">親子</b>
+        <button type="button" data-act="dedi-add">Ajouter notre photo</button>
+        <small>Elle reste sur cet appareil : rien n'est envoyé sur Internet.</small></span>`;
+      noInk();
     }, { once: true }));
+    if (file) file.addEventListener('change', () => { addDediPhotos(file.files); file.value = ''; });
+  }
+  /* Réduit une photo (1280 px au plus) et regarde si elle est en noir et blanc : ce sera alors la « version encre ». */
+  function shrinkPhoto(f) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const t = document.createElement('canvas'); t.width = t.height = 24;
+        const tx = t.getContext('2d'); tx.drawImage(img, 0, 0, 24, 24);
+        const d = tx.getImageData(0, 0, 24, 24).data;
+        let sat = 0;
+        for (let i = 0; i < d.length; i += 4) sat += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+        URL.revokeObjectURL(url);
+        resolve({ url: c.toDataURL('image/jpeg', .86), gray: sat / (d.length / 4) < 8 });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image illisible')); };
+      img.src = url;
+    });
+  }
+  function addDediPhotos(files) {
+    const list = Array.from(files || []).filter(f => /^image\//.test(f.type)).slice(0, 2);
+    if (!list.length) return;
+    Promise.all(list.map(shrinkPhoto)).then(arr => {
+      const col = arr.find(a => !a.gray) || arr[0];
+      const ink = arr.find(a => a !== col && a.gray);
+      const val = { col: col.url, ink: ink ? ink.url : '' };
+      EG.store.set('dedi', val);
+      const saved = EG.store.get('dedi', null);
+      if (!saved || saved.col !== val.col) { toast('Impossible de garder la photo sur cet appareil (mémoire du navigateur pleine ou désactivée).'); return; }
+      route();
+      toast(ink ? 'Photos ajoutées : couleur et version encre.' : 'Photo ajoutée. Elle reste sur cet appareil.');
+    }).catch(() => toast('Cette image n\'a pas pu être lue. Essaie avec un fichier JPG ou PNG.'));
   }
 
   /* ================= Favoris, messages, visionneuse ================= */
@@ -853,6 +903,8 @@
       let g; do { g = EG.games[Math.floor(Math.random() * EG.games.length)]; } while (g.id === S.tip);
       S.tip = g.id; $('#tip-block').innerHTML = tipHtml();
     }
+    else if (act === 'dedi-add') { const f = $('#dedi-file'); if (f) f.click(); }
+    else if (act === 'dedi-del') { EG.store.set('dedi', null); route(); toast('Photo retirée de cet appareil.'); }
     else if (act === 'ink') { const f = $('#dedi-frame'), on = f.classList.toggle('inked'); actB.setAttribute('aria-pressed', String(on)); actB.textContent = on ? 'Version couleur 彩' : 'Version encre 墨'; }
     else if (act === 'hgo') {
       const h = EG.history.list().find(x => x.t === +actB.dataset.t);

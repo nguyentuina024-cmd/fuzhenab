@@ -427,6 +427,13 @@ a.tag:hover { background: #fff; color: #051a6e; border-color: #fff; }
 .dedi-frame figcaption button { color: #0837bf; font: 700 12.5px/1 var(--f-body); letter-spacing: .02em; padding: 7px 12px; border-radius: 999px; border: 1.5px solid #0837bf; }
 .dedi-frame figcaption button:hover { background: #0837bf; color: #fff; }
 .hanko { position: absolute; right: -12px; bottom: 34px; width: 58px; height: 58px; border-radius: 10px; background: var(--shu); color: #fff; display: grid; place-items: center; font: 700 34px/1 var(--f-display); transform: rotate(9deg); box-shadow: 0 6px 18px rgba(255, 74, 61, .5), inset 0 0 0 2px rgba(255, 255, 255, .35); }
+.dedi-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; color: #fff; background: radial-gradient(120% 90% at 50% 0%, #2f6bff 0%, #0837bf 46%, #041c78 100%); }
+.dedi-empty b { font: 700 clamp(44px, 15vw, 84px)/1 var(--f-display); letter-spacing: .14em; padding-left: .14em; text-shadow: 0 4px 22px rgba(0, 10, 80, .6); }
+.dedi-empty button { background: #fff; color: #0837bf; font: 700 14.5px/1 var(--f-body); padding: 12px 20px; border-radius: 999px; box-shadow: 0 8px 22px rgba(0, 6, 50, .45); }
+.dedi-empty small { font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .82); max-width: 22em; }
+.dedi-own { margin-top: 18px; font-size: 12px; color: var(--ink-3); }
+.dedi-own[hidden] { display: none; }
+.dedi-own button { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; font-size: 12px; }
 .dedi blockquote { max-width: 21em; margin: 40px auto 0; font: 500 clamp(21px, 5.6vw, 30px)/1.55 var(--f-display); text-wrap: balance; }
 .dedi blockquote span { display: block; }
 .dedi blockquote span + span { margin-top: .5em; }

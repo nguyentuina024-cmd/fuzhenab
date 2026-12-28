@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# Portrait de famille : volontairement hors du dépôt public (il s’ajoute depuis la page dédicace, sur l’appareil)
+assets/portrait-*.jpg
